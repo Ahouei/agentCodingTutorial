@@ -107,6 +107,26 @@ Update this file in the same commit as the work. A fresh session resumes from he
 | BIT2 | Bit motion pass (improve-animations audit: React-driven blink → CSS, remount hop → interruptible squash-and-stretch, shoulder-pivot arms, syllable mouth, off-screen pause, CSS float) + new roles: tap for tips, idle nap and wake-up, cheer on completion, love when the course is finished, reading milestones, lab/panel loader, 404 search, dark-mode antenna glow; trailer's Bit re-rendered with the same moves | done (verified: interactions, idle nap at 40s, milestones, no overflow, axe 0 on 4 pages) |
 | BIT | Bit alive everywhere: blink, antenna, hop on mood change, talks (typewriter + mouth) in chapter heroes, quizzes and lab hints, waves in the footer, rides the reading-progress line | done |
 
+## Phase 7 · Content v3 (owner request, 30 Nov)
+
+Review of all 20 chapters against the owner's eight goals, and the work orders that follow: `docs/content-v3/`.
+Start at `docs/content-v3/README.md`. One unit is one pull request. Owner decisions D-1 to D-7 are listed there with defaults.
+
+| ID | Item | Status |
+|---|---|---|
+| CV-0 | Review, findings, story bible, style rules, schema spec, per-chapter work orders, audio and motion specs; `npm run dump:content` and the addressed baseline | done |
+| U0 | Validator style report (warnings) | todo |
+| U1 | Consistency sweep: spelling, product names in Latin script, ezafe, voice-note references, double numbering, Bit's register | todo |
+| U2 | Schema: `story`, `checkpoint`, section `extra`, `say` | todo |
+| U3 | Act I rewrite (chapters 1 to 8): Sahar's story, first win, de-duplication of 7 and 8 | todo |
+| U4 | Act II rewrite (9, 10): costs, `.ir`, checkpoints, "if you get stuck" | todo |
+| U5 | Act III (11 to 14): Sahar's full Brief, a text wireframe, one narrated lap | todo |
+| U6 | Act IV (15 to 20): café on the map, incidents, checkpoints, hero reorder | todo |
+| U7 | Audio: lexicon, `say` everywhere, `npm run narration`, exported scripts | todo |
+| U8 | New lab `share-card` (chapter 18) | todo |
+| U9 | Chapter openers: pilots for 1, 3, 14; the rest after approval | todo |
+| U10 | Reading times from the formula, share cards, Bit context, docs | todo |
+
 ## Skipped by the owner
 
 - RD-03 Journey map "you are here" redesign.
