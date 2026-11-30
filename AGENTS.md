@@ -31,6 +31,7 @@ Instructions for AI coding agents (Codex, Claude Code and others) working on thi
 - `src/components/blocks/`: renders content blocks (paragraph, callout, steps, quiz, prompt...).
 - `src/components/widgets/`: one interactive lab per file, registered in `widgets/index.tsx`, wrapped in `Frame` (goal chip, footer, `useLab().complete()` at success).
 - `BUILD_PLAN.md`: the owner's prioritized queue and its status. Update it with the work.
+- `docs/content-v3/`: the content review and the work orders for the course text (story, style rules, per-chapter orders, audio and motion). Read its `README.md` before changing any chapter. `npm run dump:content` prints every block with its address.
 - `scripts/validate-content.ts`: syllabus coverage, widget usage, translations, quiz answers.
 
 ## Rules
