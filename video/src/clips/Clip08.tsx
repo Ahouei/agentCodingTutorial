@@ -56,7 +56,7 @@ const AT = {
   lit: [W(20.56), W(21.42), W(21.86), W(21.86) + 13], // «لاوبل»، «ادامه»، «کدکس»، end of the line
   bit: L('L5') + 33,
   rise: L('L6'), // the chain dims and moves up
-  github: W(25.84) - 18, // GitHub arrives at the centre on «گیت‌هاب»
+  github: W(25.72) - 18, // GitHub arrives at the centre on «گیت‌هاب»
   folder: W(26.84) - 2, // «نگه دار»
   lock: W(27.2), // the shackle closes
   keep: W(28.98), // «کدِ تو می‌مونه»
