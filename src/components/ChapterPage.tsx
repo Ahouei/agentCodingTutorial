@@ -12,6 +12,7 @@ import { Rich } from './blocks/Rich';
 import { BottomSheet } from './BottomSheet';
 import { ACT_TINT, Icon } from './Icon';
 import { Mascot } from './Mascot';
+import { ChapterClip } from './ChapterClip';
 import { plain, useTypewriter } from './BitSays';
 import { TapBit } from './TapBit';
 import { BIT_TAPS, BIT_WAKE } from '../content/bitLines';
@@ -232,6 +233,9 @@ function ChapterBody({ chapter: c, index, section }: { chapter: Chapter; index: 
                 />
               </div>
             </div>
+
+            {/* ── Opening clip (shown only when this chapter has one) ── */}
+            <ChapterClip slug={c.slug} onStart={() => c.sections[0] && goToSection(c.sections[0].id)} />
 
             {/* ── Mission brief (RD-04) ── */}
             {c.mission && (
