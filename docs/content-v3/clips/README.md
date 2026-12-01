@@ -156,48 +156,53 @@ ffmpeg -i video/out/ClipNNFa.mp4 -c:v libx264 -crf 29 -preset slow -pix_fmt yuv4
 
 ## ۷. پرامپت نهایی برای Opus
 
-این متن را همان‌طور که هست بده:
+پرامپت انگلیسی است تا مسیر فایل‌ها و دستورها هنگام کپی کردن به هم نریزند و دستورهایی که Opus به ایجنت‌های فرعی می‌دهد دقیق‌تر باشند. سناریوها فارسی می‌مانند، چون متن گویندگی فارسی است.
+
+پیشنهاد: هماهنگ‌کننده روی Opus 5.5 با effort بالا (High). این متن را همان‌طور که هست بده:
 
 ```text
-در مخزن agentCodingTutorial، نوزده کلیپ آغاز فصل (کلیپ‌های ۰۲ تا ۲۰) را بساز. کلیپ ۰۱ ساخته و تأیید شده و الگوی همه است.
+In the agentCodingTutorial repository, build the nineteen chapter-opener clips (clips 02 to 20). Clip 01 is built and approved by the owner and is the model for all of them.
 
-اول این‌ها را کامل بخوان، به همین ترتیب:
-1. docs/content-v3/clips/README.md  (قواعد مشترک، صدا، تصویر، چک‌لیست، خروجی)
-2. docs/content-v3/clips/clip-01-fa.md  (به‌خصوص بخش‌های ۷، ۸ و ۹)
-3. video/src/clips/Clip01.tsx  (کد مرجع)
-4. docs/content-v3/clips/scenarios-02-10.md و scenarios-11-20.md
+Read these first, completely, in this order:
+1. docs/content-v3/clips/README.md  (shared rules, audio, picture, checklist, outputs)
+2. docs/content-v3/clips/clip-01-fa.md  (sections 7, 8 and 9 in particular)
+3. video/src/clips/Clip01.tsx  (reference code)
+4. docs/content-v3/clips/scenarios-02-10.md and scenarios-11-20.md
 
-این کار را با چند ایجنت موازی انجام بده (multi-agent؛ از subagentها یا یک workflow استفاده کن). یک‌نفره و پشت‌سرهم نساز؛ خیلی طول می‌کشد. تقسیم کار این است:
+These documents are in Persian on purpose: the narration is Persian and its exact spelling, diacritics and bracketed tone tags are what the voice engine must receive. Do not translate, "correct" or normalize any narration text.
 
-مرحله ۰ (خودت، تنها، قبل از هر چیز):
-- جعبه‌ابزار مشترک را از Clip01.tsx به video/src/clips/kit/ بیرون بکش (فهرستش در بخش ۴ README است): theme، ابزارهای حرکت، Box و sticker، Caption، Sfx، Card، Strike، Phone، Notif، Browser، ChatWindow، StepRow، Pill، BigLine، Badge، Pointer، Part، Intro، Outro، و تابع‌های بلندی موسیقی. Intro و Outro باید شماره و عنوان فصل و دو خط اوترو را ورودی بگیرند.
-- Clip01.tsx را طوری بازنویسی کن که از همین kit استفاده کند، و ثابت کن خروجی‌اش عوض نشده: از ده فریم مختلف قبل و بعد عکس بگیر و مقایسه کن.
-- سه اسکریپت بنویس: ساخت WAV نهایی از خروجی خام صدا (زنجیره‌ی بخش ۳ README)، درآوردن زمان خط‌ها به timing/clipNN.json، و خروجی گرفتن و ساخت نسخه‌ی وب و پوستر.
-- این مرحله را commit کن. تا این مرحله تمام نشده هیچ ایجنت دیگری را شروع نکن.
+Do this with several agents working in parallel (multi-agent: use subagents or a workflow). Do not build the clips one after another in a single agent; that takes far too long. Split the work like this:
 
-مرحله ۱ (خودت): صدا
-- با اتصال ElevenLabs و صدای «Ehsan Farsi» (شناسه zxHtlacBWDgUek6tCdgl، مدل eleven_v4) برای هر کلیپ دو فایل بساز: گویندگی بدنه (همه‌ی خط‌های L، هر خط یک پاراگراف) و جمله‌ی اوترو. متن‌ها را دقیقاً از سناریو بردار، با همان حرکت‌ها و برچسب‌ها.
-- اگر به ElevenLabs دسترسی نداری، همین‌جا بایست و به من بگو. صدای دیگری جایگزین نکن و بدون صدا جلو نرو.
-- از هر تولید فقط برداشت اول را بردار. هر فایل را به WAV نهایی تبدیل کن و timing را بساز.
-- اعتبار مصرف‌شده را در پایان گزارش کن.
+Phase 0 (you alone, before anything else):
+- Extract the shared kit from Clip01.tsx into video/src/clips/kit/ (the list is in README section 4): theme, motion helpers, Box and sticker, Caption, Sfx, Card, Strike, Phone, Notif, Browser, ChatWindow, StepRow, Pill, BigLine, Badge, Pointer, Part, Intro, Outro, and the music volume functions. Intro and Outro must take the chapter number, the chapter label and the two outro lines as inputs.
+- Rewrite Clip01.tsx to use the kit and prove its output did not change: render stills at ten different frames before and after and compare them.
+- Write three scripts: one that turns a raw voice file into the final WAV (the chain in README section 3), one that extracts line timings into timing/clipNN.json, and one that renders a clip and produces the web version and the poster.
+- Commit this phase. Do not start any other agent until it is done.
 
-مرحله ۲ (موازی): ساخت
-- نوزده کلیپ را بین ایجنت‌ها پخش کن؛ هر ایجنت یک کلیپ، حداکثر چهار ایجنت هم‌زمان (خروجی گرفتن سنگین است).
-- به هر ایجنت دقیقاً این‌ها را بده: شماره‌ی کلیپ، مسیر سناریو و عنوان بخش خودش، مسیر README، مسیر kit، مسیر timing و فایل‌های صدای خودش، و چک‌لیست بخش ۵ README.
-- هر ایجنت فقط این‌ها را می‌سازد یا تغییر می‌دهد: video/src/clips/ClipNN.tsx، فایل‌های خروجی خودش در public/media/ch/، و بخش «فرق‌ها» زیر سناریوی خودش. به kit، Root.tsx و فایل کلیپ‌های دیگر دست نمی‌زند. اگر چیزی در kit کم بود، داخل فایل خودش می‌سازد و در گزارشش می‌نویسد.
-- هر ایجنت قبل از تحویل، چک‌لیست را واقعاً اجرا می‌کند و عکس فریم‌ها را در گزارشش می‌آورد.
+Phase 1 (you): voice
+- With the ElevenLabs connection and the voice "Ehsan Farsi" (id zxHtlacBWDgUek6tCdgl, model eleven_v4), make two files per clip: the body narration (all L lines, one paragraph per line) and the outro sentence. Take the text exactly from the scenario, with the same diacritics and tags.
+- If you have no access to ElevenLabs, stop here and tell me. Do not substitute another voice and do not continue without voice.
+- Keep only the first take of each generation. Convert each file to the final WAV and build its timing file.
+- Report the credits spent at the end.
 
-مرحله ۳ (خودت): جمع‌بندی
-- همه‌ی کلیپ‌ها را در Root.tsx ثبت کن.
-- عکس فریم‌های هر کلیپ را خودت هم نگاه کن. کلیپی که چک‌لیست را رد می‌کند برگردان به یک ایجنت با فهرست دقیق ایرادها.
-- یک‌دستی را بین کلیپ‌ها بسنج: اندازه‌ی قلم نوار متن، جای بیت، بلندی صدا (حدود ‎−۱۵ LUFS)، طول اینترو و اوترو.
-- چیزهایی که چند ایجنت جدا ساخته‌اند و تکراری‌اند را به kit ببر.
-- یک جدول نهایی بده: هر کلیپ، طول، حجم، بلندی، و فرق‌هایش با سناریو.
-- کار را در چند PR کوچک بفرست (kit، صداها، و کلیپ‌ها در دسته‌های پنج‌تایی)، نه یک PR غول‌آسا.
+Phase 2 (parallel): build
+- Spread the nineteen clips across agents: one clip per agent, at most four agents at a time (rendering is heavy).
+- Give each agent exactly this: its clip number, the scenario file and the heading of its own section, the README path, the kit path, its timing file and its voice files, and the checklist in README section 5.
+- Each agent creates or changes only: video/src/clips/ClipNN.tsx, its own output files in public/media/ch/, and a "differences" section under its own scenario. It does not touch the kit, Root.tsx or any other clip's file. If something is missing from the kit, it builds it inside its own file and says so in its report.
+- Before handing back, each agent really runs the checklist and includes the still frames in its report.
 
-قیدها:
-- متن گویندگی، سبک تصویر، موسیقی و افکت‌ها را عوض نکن. موسیقی و افکت تازه نساز.
-- فقط فارسی. هنوز کلیپ‌ها را به صفحه‌های سایت وصل نکن.
-- من صدا را بعداً خودم می‌شنوم. هر جا مطمئن نیستی تصویر روی کلمه‌ی درست می‌آید، در گزارش بنویس کدام خط و کدام کلیپ.
-- هیچ‌چیز را از حافظه «درست» اعلام نکن؛ فقط چیزی که عکسش را دیده‌ای یا اندازه‌اش را گرفته‌ای.
+Phase 3 (you): wrap-up
+- Register every clip in Root.tsx.
+- Look at each clip's stills yourself. Send any clip that fails the checklist back to an agent with a precise list of defects.
+- Check consistency across clips: caption font size, Bit's position, loudness (about -15 LUFS), intro and outro length.
+- Move anything several agents built separately and identically into the kit.
+- Give me a final table: each clip, its length, file size, loudness, and its differences from the scenario.
+- Ship the work in several small pull requests (the kit, the voice files, then the clips in batches of five), not one giant one.
+
+Constraints:
+- Do not change the narration text, the visual style, the music or the sound effects. Do not generate new music or new effects.
+- Persian only. Do not wire the clips into the site's pages yet.
+- I will listen to the audio myself afterwards. Wherever you are not sure the picture lands on the right word, say which line of which clip in your report.
+- Never declare anything correct from memory; only what you have seen in a still or measured.
+- Write your reports to me in Persian.
 ```
