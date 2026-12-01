@@ -11,7 +11,6 @@ import {
   Clock,
   DISPLAY,
   INOUT,
-  MONO,
   OUT,
   Pill,
   Sfx,
@@ -23,9 +22,9 @@ import {
   lineStart,
   pop,
   prog,
-  sticker,
   type Cap,
   type ClipTiming,
+  BigQuestion,
 } from './kit';
 
 /**
@@ -70,7 +69,7 @@ const CAPS: Cap[] = [
   { at: L('L2'), text: 'ساده؟ هر دو' },
   { at: L('L3'), text: 'سریع؟ Lovable' },
   { at: L('L4'), text: 'کنترل؟ Codex' },
-  { at: L('L5'), text: null }, // L5 is drawn by ChainCaption (drawn arrows; Lalezar has no «←»)
+  { at: L('L5'), text: 'Lovable ← GitHub ← Codex' },
   { at: L('L6'), text: 'کدت رو خودت نگه دار' },
 ];
 
@@ -83,31 +82,6 @@ const ArrowLeft = ({ w = 52, h = 28, stroke = 5, color = C.ink }: { w?: number; 
   </svg>
 );
 
-/** The caption bar of L5 («Lovable ← GitHub ← Codex»): the kit Caption's look and motion, with drawn arrows. */
-function ChainCaption({ f, at, until }: { f: number; at: number; until: number }) {
-  if (f < at || f >= until) return null;
-  const p = prog(f, at, 14);
-  const out = fade(f, until - 8, until);
-  const word = (s: string) => <span style={{ fontFamily: MONO, fontWeight: 700, fontSize: 52 * 0.78 }}>{s}</span>;
-  return (
-    <div style={{ position: 'absolute', left: 0, right: 0, top: 950, height: 0, ...center }}>
-      <div dir="rtl" style={{ ...sticker(C.card, 18), padding: '14px 36px 10px', fontFamily: DISPLAY, fontSize: 52, lineHeight: 1.25, color: C.ink, whiteSpace: 'nowrap', opacity: p * out, transform: `translateY(${(1 - p) * 16}px)` }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 16, height: 65, marginTop: -2 }}>
-          {word('Lovable')}
-          <ArrowLeft w={44} h={26} />
-          {word('GitHub')}
-          <ArrowLeft w={44} h={26} />
-          {word('Codex')}
-        </div>
-      </div>
-    </div>
-  );
-}
-
-/** The big coral question mark (clip 01 scene 6, clip 02). */
-const Question = ({ size = 200 }: { size?: number }) => (
-  <span style={{ fontFamily: DISPLAY, fontSize: size, lineHeight: 1, color: C.coral, WebkitTextStroke: `5px ${C.ink}`, paintOrder: 'stroke fill' }}>؟</span>
-);
 
 /** A one-page sheet with a folded corner, a title bar and text lines (a landing page). */
 const PageIcon = () => (
@@ -217,7 +191,7 @@ function Choice({ f }: { f: number }) {
           )}
           {f >= AT.question && (
             <Box cx={540} cy={270} w={200} h={220} style={{ ...center, opacity: prog(f, AT.question, 6) * intro, transform: `scale(${pop(f, AT.question, 12, 1.1)})` }}>
-              <Question />
+              <BigQuestion size={200} />
             </Box>
           )}
         </>
@@ -345,7 +319,6 @@ function Body({ showBit }: { showBit: boolean }): ReactNode {
       )}
 
       <Caption f={f} caps={CAPS} />
-      <ChainCaption f={f} at={L('L5')} until={L('L6')} />
 
       <Audio src={staticFile('vo/clip08-fa.wav')} />
 

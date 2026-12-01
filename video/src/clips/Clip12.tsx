@@ -223,7 +223,7 @@ function Agent({ f }: { f: number }) {
   return (
     <div style={{ position: 'absolute', inset: 0, ...enter(f, 6, 16, 24) }}>
       <div style={{ position: 'absolute', inset: 0, transformOrigin: `${WIN.cx}px ${WIN.cy}px`, transform: `translate(${x - WIN.cx}px, ${y - WIN.cy}px) scale(${s})` }}>
-        <ChatWindow f={f} cx={WIN.cx} cy={WIN.cy} w={WIN.w} h={WIN.h} bar={WIN.bar} />
+        <ChatWindow f={f} cx={WIN.cx} cy={WIN.cy} w={WIN.w} h={WIN.h} bar={WIN.bar} titleSize={40} />
         {bubble > 0 && (
           <RequestBubble
             f={f}

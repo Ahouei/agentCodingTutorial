@@ -26,6 +26,7 @@ import {
   typed,
   type Cap,
   type ClipTiming,
+  QuestionMark,
 } from './kit';
 
 /**
@@ -86,16 +87,6 @@ const QUERY = 'کافه سحر';
 const RESULT = { cx: 560, cy: 678, w: 660, h: 196, at: W.found - 4 };
 
 /* ───────── small drawings (not in the kit) ───────── */
-
-/** The Persian question mark «؟» drawn as a path (mirrored «?», as in clip 15), so it is exactly centred. */
-const Question = ({ size = 34 }: { size?: number }) => (
-  <svg width={size} height={size} viewBox="0 0 30 30">
-    <g transform="translate(1.1 0)">
-      <path d="M20 9.5 a5.5 5.5 0 1 0 -7 5.3 c-1.2 0.5 -2 1.5 -2 3 v1.6" fill="none" stroke={C.ink} strokeWidth="4.2" strokeLinecap="round" strokeLinejoin="round" />
-      <circle cx="11" cy="25" r="2.6" fill={C.ink} />
-    </g>
-  </svg>
-);
 
 /** A coral heart. */
 const Heart = ({ size = 34 }: { size?: number }) => (
@@ -204,7 +195,7 @@ function GroupScreen({ f }: { f: number }) {
             <div style={{ width: 36, height: 36, borderRadius: '50%', background: [C.butter, C.mint, C.blush][i], border: `3px solid ${C.ink}`, boxSizing: 'border-box', flex: 'none' }} />
             <div style={{ width: 92, height: 54, background: h > 0.5 ? C.coralSoft : C.card, border: `3px solid ${C.ink}`, borderRadius: '18px 18px 18px 4px', boxSizing: 'border-box', position: 'relative' }}>
               <div style={{ position: 'absolute', inset: 0, ...center, opacity: 1 - h }}>
-                <Question size={34} />
+                <QuestionMark size={34} />
               </div>
               {f >= HEARTS[i] && (
                 <div style={{ position: 'absolute', inset: 0, ...center, opacity: h, transform: `scale(${pop(f, HEARTS[i], 10, 1.15)})` }}>

@@ -1,4 +1,4 @@
-import { C } from './theme';
+import { C, DISPLAY } from './theme';
 
 /** Small line icons in the sticker style. */
 export const Handset = ({ size = 30, color = C.ink, slash = false }: { size?: number; color?: string; slash?: boolean }) => (
@@ -24,6 +24,25 @@ export const Tick = ({ p, size = 30 }: { p: number; size?: number }) => (
   <svg width={size} height={size} viewBox="0 0 30 30">
     <path d="M6 16 l6 6 l12 -13" fill="none" stroke={C.ink} strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" strokeDasharray="30" strokeDashoffset={30 * (1 - p)} />
   </svg>
+);
+/** A cross drawn by `p` (0 → 1), the twin of `Tick`. */
+export const Cross = ({ p = 1, size = 30, color = C.ink }: { p?: number; size?: number; color?: string }) => (
+  <svg width={size} height={size} viewBox="0 0 30 30">
+    <path d="M8 8 L22 22 M22 8 L8 22" fill="none" stroke={color} strokeWidth="5" strokeLinecap="round" strokeDasharray="42" strokeDashoffset={42 * (1 - p)} />
+  </svg>
+);
+/** The Persian question mark «؟» drawn as a path (a mirrored «?»), so it can be centred exactly (clips 15, 18). */
+export const QuestionMark = ({ size = 30 }: { size?: number }) => (
+  <svg width={size} height={size} viewBox="0 0 30 30">
+    <g transform="translate(1.1 0)">
+      <path d="M20 9.5 a5.5 5.5 0 1 0 -7 5.3 c-1.2 0.5 -2 1.5 -2 3 v1.6" fill="none" stroke={C.ink} strokeWidth="4.2" strokeLinecap="round" strokeLinejoin="round" />
+      <circle cx="11" cy="25" r="2.6" fill={C.ink} />
+    </g>
+  </svg>
+);
+/** The big coral «؟» with an ink outline (clip 01 scene 6; clips 02, 08). */
+export const BigQuestion = ({ size = 260 }: { size?: number }) => (
+  <span style={{ fontFamily: DISPLAY, fontSize: size, lineHeight: 1, color: C.coral, WebkitTextStroke: `5px ${C.ink}`, paintOrder: 'stroke fill' }}>؟</span>
 );
 /** The office building (clip 01, the design company). */
 export const Building = () => (

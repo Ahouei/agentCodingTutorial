@@ -18,6 +18,8 @@ import {
   Sfx,
   StepRow,
   Strike,
+  Cross,
+  QuestionMark,
   Tick,
   center,
   clipFrames,
@@ -77,11 +79,6 @@ const ASK_OUT = 674;
 /* ───────── small drawings (not in the kit) ───────── */
 
 /** A cross drawn by `p` (0 → 1), the twin of the kit's Tick. */
-const Cross = ({ p = 1, size = 30, color = C.ink }: { p?: number; size?: number; color?: string }) => (
-  <svg width={size} height={size} viewBox="0 0 30 30">
-    <path d="M8 8 L22 22 M22 8 L8 22" fill="none" stroke={color} strokeWidth="5" strokeLinecap="round" strokeDasharray="42" strokeDashoffset={42 * (1 - p)} />
-  </svg>
-);
 
 /** Round icon: a tick or a cross in a coloured circle (geometric, so it is exactly centred). */
 function Dot({ kind, d, bg, p = 1 }: { kind: 'tick' | 'cross'; d: number; bg: string; p?: number }) {
@@ -96,13 +93,7 @@ function Dot({ kind, d, bg, p = 1 }: { kind: 'tick' | 'cross'; d: number; bg: st
 function QuestionDot({ d }: { d: number }) {
   return (
     <div style={{ width: d, height: d, borderRadius: '50%', background: C.butter, border: `4px solid ${C.ink}`, boxSizing: 'border-box', ...center, flex: 'none' }}>
-      <svg width={d * 0.6} height={d * 0.6} viewBox="0 0 30 30">
-        {/* «؟» is «?» mirrored: the hook opens to the right; nudged 1.1 units right (measured ink centre) */}
-        <g transform="translate(1.1 0)">
-        <path d="M20 9.5 a5.5 5.5 0 1 0 -7 5.3 c-1.2 0.5 -2 1.5 -2 3 v1.6" fill="none" stroke={C.ink} strokeWidth="4.2" strokeLinecap="round" strokeLinejoin="round" />
-        <circle cx="11" cy="25" r="2.6" fill={C.ink} />
-        </g>
-      </svg>
+      <QuestionMark size={d * 0.6} />
     </div>
   );
 }
@@ -246,33 +237,12 @@ function WrenchTurn({ f }: { f: number }) {
 
 const CAPS: Cap[] = [
   { at: L1, text: '«انجام شد» مدرک نیست' },
-  { at: L2, text: null }, // drawn by IconCaption: «لپ‌تاپ ✓ · گوشی ✗» (Lalezar has no ✓ / ✗)
+  { at: L2, text: 'لپ‌تاپ ✓ · گوشی ✗' },
   { at: L3, text: 'اول قرمز، بعد سبز' },
   { at: L4, text: '«خرابه» کافی نیست' },
   { at: L5, text: 'کجا · چی · انتظار · واقعیت' },
 ];
 
-/** The L2 caption, drawn like the kit's Caption (same box, font, enter and leave) with a drawn tick and cross. */
-function IconCaption({ f, at, until }: { f: number; at: number; until: number }) {
-  if (f < at || f >= until) return null;
-  const p = prog(f, at, 14);
-  const out = fade(f, until - 8, until);
-  return (
-    <div style={{ position: 'absolute', left: 0, right: 0, top: 950, height: 0, ...center }}>
-      <div dir="rtl" style={{ ...sticker(C.card, 18), padding: '14px 36px 10px', fontFamily: DISPLAY, fontSize: 52, lineHeight: 1.25, color: C.ink, whiteSpace: 'nowrap', display: 'flex', alignItems: 'center', gap: 14, opacity: p * out, transform: `translateY(${(1 - p) * 16}px)` }}>
-        <span>لپ‌تاپ</span>
-        <span style={{ display: 'inline-flex', marginTop: -6 }}>
-          <Tick p={1} size={46} />
-        </span>
-        <span>·</span>
-        <span>گوشی</span>
-        <span style={{ display: 'inline-flex', marginTop: -6 }}>
-          <Cross p={1} size={44} color={C.coral} />
-        </span>
-      </div>
-    </div>
-  );
-}
 
 /* ───────── the body ───────── */
 
@@ -403,7 +373,6 @@ function Body({ showBit }: { showBit: boolean }) {
       )}
 
       <Caption f={f} caps={CAPS} />
-      <IconCaption f={f} at={L2} until={L3} />
 
       {/* voice */}
       <Audio src={staticFile('vo/clip15-fa.wav')} />

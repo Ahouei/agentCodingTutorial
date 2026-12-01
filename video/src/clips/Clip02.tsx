@@ -28,6 +28,7 @@ import {
   type Cap,
   type ClipTiming,
   type PartKind,
+  BigQuestion,
 } from './kit';
 
 /**
@@ -71,11 +72,6 @@ const CAPS: Cap[] = [
 ];
 
 /* ───────── small drawings (not in the kit) ───────── */
-
-/** The big coral question mark of clip 01 scene 6. */
-const Question = ({ size = 260 }: { size?: number }) => (
-  <span style={{ fontFamily: DISPLAY, fontSize: size, lineHeight: 1, color: C.coral, WebkitTextStroke: `5px ${C.ink}`, paintOrder: 'stroke fill' }}>؟</span>
-);
 
 /** An envelope (120 × 80) in the sticker style. */
 const Envelope = () => (
@@ -144,7 +140,7 @@ function Exchange({ f }: { f: number }) {
           <Browser f={f} cx={540} cy={480} w={800} h={560} address={{ text: ADDRESS, chars: typed(f, W.browserWord, ADDRESS, 2).length }}>
             <div style={{ position: 'absolute', left: 0, right: 0, top: 84, bottom: 0, ...center }}>
               <div style={{ opacity: q, transform: `scale(${f >= W.what ? pop(f, W.what, 10, 1.08) : 0.9})`, paddingTop: 30 }}>
-                <Question />
+                <BigQuestion />
               </div>
             </div>
             {f >= arrive && (
