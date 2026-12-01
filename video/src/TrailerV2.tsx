@@ -1,7 +1,6 @@
-import { type CSSProperties, type ReactNode } from 'react';
-import { AbsoluteFill, Audio, Easing, Sequence, interpolate, random, spring, staticFile, useCurrentFrame, useVideoConfig } from 'remotion';
+import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
+import { AbsoluteFill, Audio, Easing, Sequence, continueRender, delayRender, interpolate, random, spring, staticFile, useCurrentFrame, useVideoConfig } from 'remotion';
 import { Bit } from './Bit';
-import { C, INOUT, OUT, clamp, rise, useFonts } from './theme';
 
 /**
  * Trailer v2 (20 s, 30 fps): "Zero becomes Bit → Sahar's napkin → the agent at work →
@@ -10,6 +9,32 @@ import { C, INOUT, OUT, clamp, rise, useFonts } from './theme';
  * the tall format adds vertical breathing room. Sound effects are synthesised (scripts/make_sfx.py).
  */
 export type TrailerProps = { lang: 'fa' | 'en' };
+
+const C = {
+  paper: '#fbf6ee',
+  paper2: '#f4ebdd',
+  card: '#fffdf9',
+  ink: '#2a211b',
+  ink2: '#6b5e52',
+  coral: '#ef6a4c',
+  coralSoft: '#fde3da',
+  butter: '#ffd36a',
+  butterSoft: '#fff2cc',
+  mint: '#8fd5b5',
+  mintInk: '#2c7a57',
+  mintSoft: '#ddf3e8',
+  sky: '#a6cdf3',
+  skySoft: '#e1eefb',
+  blush: '#f6bccb',
+  blushSoft: '#fde6ec',
+  line: '#e6d9c6',
+  screen: '#243530',
+  coffee: '#8a5a3b',
+};
+const OUT = Easing.bezier(0.23, 1, 0.32, 1);
+const INOUT = Easing.bezier(0.77, 0, 0.175, 1);
+const clamp = { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' } as const;
+const rise = (f: number, start: number, dur = 16) => interpolate(f, [start, start + dur], [0, 1], { ...clamp, easing: OUT });
 
 const T = {
   fa: {
@@ -59,6 +84,29 @@ const T = {
     credit: 'Made by Ehsan',
   },
 };
+
+function useFonts() {
+  const [handle] = useState(() => delayRender('fonts'));
+  useEffect(() => {
+    const ar = 'U+0600-06FF, U+200C-200E, U+FB50-FDFF, U+FE70-FEFF';
+    const lat = 'U+0000-00FF, U+2010-2027';
+    const faces = [
+      new FontFace('Lalezar', `url(${staticFile('fonts/lalezar-arabic-400-normal.woff2')})`, { unicodeRange: ar }),
+      new FontFace('Lalezar', `url(${staticFile('fonts/lalezar-latin-400-normal.woff2')})`, { unicodeRange: lat }),
+      new FontFace('Vazir', `url(${staticFile('fonts/vazirmatn-arabic-wght-normal.woff2')})`, { weight: '100 900', unicodeRange: ar }),
+      new FontFace('Vazir', `url(${staticFile('fonts/vazirmatn-latin-wght-normal.woff2')})`, { weight: '100 900', unicodeRange: lat }),
+      new FontFace('Fraunces', `url(${staticFile('fonts/fraunces-latin-wght-normal.woff2')})`, { weight: '100 900' }),
+      new FontFace('Nunito', `url(${staticFile('fonts/nunito-latin-wght-normal.woff2')})`, { weight: '200 1000' }),
+      new FontFace('Mono', `url(${staticFile('fonts/jetbrains-mono-latin-wght-normal.woff2')})`, { weight: '100 900' }),
+    ];
+    Promise.all(faces.map((f) => f.load().then((l) => document.fonts.add(l))))
+      .then(() => continueRender(handle))
+      .catch((e) => {
+        console.error(e);
+        continueRender(handle);
+      });
+  }, [handle]);
+}
 
 /* ───────── layout helpers ───────── */
 
