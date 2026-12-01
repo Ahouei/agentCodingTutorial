@@ -184,14 +184,15 @@ def main(n):
     body_frames = voice_frames + 30
     osegs, ototal = segments(outro)
     of = [{'start': math.floor(a * FPS), 'end': math.ceil(b * FPS)} for a, b in osegs]
-    # Rows tick with the outro narration, as in clip 01: row 1 at 30, row 2 six frames after the second clause («و …»)
+    # Rows tick with the outro narration, as in clip 01: row 1 at 30, row 2 six frames after the second clause
     # starts, the button one frame after «بزن بریم» starts (the voice starts at outro frame 6). The clause starts come
     # from the pauses when there are three, otherwise from the word timestamps.
     if len(of) >= 3:
         c2, c3 = of[1]['start'], of[-1]['start']
     else:
         ow = word_times(os.path.join(VIDEO, 'raw-vo', 'words', f'clip{n:02d}-outro.json'))
-        parts = re.split(r'(?<=،) (?=و )|(?<=\.) ', c['outro'])
+        # clause 1 up to the first comma, clause 2 up to the full stop, then «بزن بریم!»
+        parts = re.split(r'(?<=،) |(?<=\.) ', c['outro'], maxsplit=2)
         st = starts_from_words(parts, ow) if ow and len(parts) == 3 else [None, None, None]
         if st[1] is None or st[2] is None:
             sys.exit('outro: cannot place the clauses (no pauses, no word timestamps)')
