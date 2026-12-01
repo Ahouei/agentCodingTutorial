@@ -128,6 +128,8 @@ export default {
       const res = await env.ASSETS.fetch(request);
       const h = secure(new Headers(res.headers));
       if (url.pathname.startsWith('/assets/') && res.ok) h.set('Cache-Control', 'public, max-age=31536000, immutable');
+      // The clip list must be fresh the moment a new clip ships; the clips themselves carry a ?v= stamp.
+      else if (res.ok && url.pathname === '/media/ch/manifest.json') h.set('Cache-Control', 'no-cache');
       else if (res.ok) h.set('Cache-Control', 'public, max-age=3600');
       // Safari on iPhone plays a video only if the server answers byte ranges.
       const range = /^bytes=(\d*)-(\d*)$/.exec(request.headers.get('Range') ?? '');
