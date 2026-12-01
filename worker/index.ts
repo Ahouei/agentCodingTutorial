@@ -129,6 +129,24 @@ export default {
       const h = secure(new Headers(res.headers));
       if (url.pathname.startsWith('/assets/') && res.ok) h.set('Cache-Control', 'public, max-age=31536000, immutable');
       else if (res.ok) h.set('Cache-Control', 'public, max-age=3600');
+      // Safari on iPhone plays a video only if the server answers byte ranges.
+      const range = /^bytes=(\d*)-(\d*)$/.exec(request.headers.get('Range') ?? '');
+      if (res.status === 200 && /\.(mp4|mp3|m4a|webm)$/i.test(url.pathname)) {
+        h.set('Accept-Ranges', 'bytes');
+        if (range && (range[1] || range[2])) {
+          const buf = await res.arrayBuffer();
+          const size = buf.byteLength;
+          const start = range[1] ? Number(range[1]) : Math.max(0, size - Number(range[2]));
+          const end = range[1] && range[2] ? Math.min(Number(range[2]), size - 1) : size - 1;
+          if (start >= size || start > end) {
+            h.set('Content-Range', `bytes */${size}`);
+            return new Response(null, { status: 416, headers: h });
+          }
+          h.set('Content-Range', `bytes ${start}-${end}/${size}`);
+          h.set('Content-Length', String(end - start + 1));
+          return new Response(buf.slice(start, end + 1), { status: 206, headers: h });
+        }
+      }
       // A missing file is a real 404, never the app shell.
       if (res.status === 200 && (res.headers.get('content-type') ?? '').includes('text/html') && !url.pathname.endsWith('.html'))
         return new Response('Not found', { status: 404, headers: secure(new Headers({ 'Content-Type': 'text/plain; charset=utf-8' })) });

@@ -2,7 +2,7 @@
  * Build step: page metadata for the Worker (titles, descriptions, OG) + sitemap.xml + robots.txt.
  * Run: node --experimental-strip-types scripts/gen-meta.ts
  */
-import { writeFileSync, mkdirSync, readdirSync, existsSync } from 'node:fs';
+import { writeFileSync, mkdirSync, readdirSync, existsSync, statSync } from 'node:fs';
 import { foundations } from '../src/content/chapters/foundations.ts';
 import { platform } from '../src/content/chapters/platform.ts';
 import { workshop } from '../src/content/chapters/workshop.ts';
@@ -72,3 +72,17 @@ console.log(`meta: ${all.length} chapters, sitemap: ${urls.length} urls`);
 const audio = existsSync('public/audio') ? readdirSync('public/audio').filter((f) => f.endsWith('.mp3')).map((f) => `/audio/${f}`) : [];
 writeFileSync('public/audio/manifest.json', JSON.stringify({ files: audio }));
 console.log(`audio: ${audio.length} voice file(s)`);
+
+// Which chapter clips exist (docs/content-v3/clips/). Files are named <slug>-<lang>.mp4 with a poster
+// <slug>-<lang>.jpg next to them. The size goes into the address so a re-rendered clip is fetched again.
+const clips: Record<string, Record<string, { src: string; poster: string }>> = {};
+if (existsSync('public/media/ch'))
+  for (const f of readdirSync('public/media/ch')) {
+    const m = f.match(/^([a-z0-9-]+)-(fa|en)\.mp4$/);
+    if (!m || !order.includes(m[1]) || !existsSync(`public/media/ch/${m[1]}-${m[2]}.jpg`)) continue;
+    const v = (name: string) => statSync(`public/media/ch/${name}`).size.toString(36);
+    (clips[m[1]] ??= {})[m[2]] = { src: `/media/ch/${f}?v=${v(f)}`, poster: `/media/ch/${m[1]}-${m[2]}.jpg?v=${v(`${m[1]}-${m[2]}.jpg`)}` };
+  }
+mkdirSync('public/media/ch', { recursive: true });
+writeFileSync('public/media/ch/manifest.json', JSON.stringify({ clips }));
+console.log(`clips: ${Object.keys(clips).length} chapter(s)`);
