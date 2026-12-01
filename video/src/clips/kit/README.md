@@ -24,7 +24,7 @@ function Body() {
   );
 }
 
-export const CLIP07_FRAMES = clipFrames(T.bodyFrames);
+export const CLIP07_FRAMES = clipFrames(T.bodyFrames, T.outro.voiceFrames);
 export function Clip07({ showBit = true }: { showBit?: boolean }) {
   return (
     <ChapterClip chapter={7} label="Codex و Lovable" bodyFrames={T.bodyFrames} star={L('L4')}
@@ -36,7 +36,8 @@ export function Clip07({ showBit = true }: { showBit?: boolean }) {
 }
 ```
 
-`ChapterClip` draws the intro (75 frames), the body Sequence, the outro (225 frames, overlapping the body's last 8)
+`ChapterClip` draws the intro (75 frames), the body Sequence, the outro (225 frames, or `outroVoiceFrames + 59` when the
+outro voice is longer than clip 01's; it overlaps the body's last 8)
 and both music tracks with the README §3 volumes. Nothing else needs to handle music.
 
 ## Pieces
@@ -60,7 +61,7 @@ and both music tracks with the README §3 volumes. Nothing else needs to handle 
 | `Pointer` | Pointer.tsx | the dot that moves to buttons and clicks |
 | `Part` | Part.tsx | café page parts: menu, hours, booking |
 | `Handset`, `Bubble`, `Clock`, `Tick`, `Building`, `Laptop`, `Coins`, `Hourglass` | glyphs.tsx | icons |
-| `Intro`, `Outro`, `musicVolumes`, `ChapterClip`, `clipFrames`, `INTRO`, `OUTRO` | Frame.tsx | the shared frame |
+| `Intro`, `Outro`, `musicVolumes`, `ChapterClip`, `clipFrames`, `outroFrames`, `INTRO`, `OUTRO` | Frame.tsx | the shared frame |
 | `ClipTiming`, `lineStart`, `lineEnd` | timing.ts | the timing file |
 
 ## Scripts (`video/scripts/`)

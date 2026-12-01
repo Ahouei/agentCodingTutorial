@@ -3,9 +3,11 @@
 
     python3 scripts/vo_timing.py 7
 
-Voiced segments come from ffmpeg `silencedetect=noise=-35dB:d=0.28`. If there are more segments than scenario lines
-(a comma or an ellipsis inside a line), segments are grouped into lines so that the cuts fall on the longest pauses and
-each line's share of the time matches its share of the text; the result is printed for checking.
+Voiced segments come from ffmpeg `silencedetect` (README: −35 dB, 0.28 s). Each line boundary is placed with word
+timestamps from `raw-vo/words/` (made by vo_words.py: the transcript is aligned to the scenario text letter by letter)
+and snapped to the nearest pause; with word timestamps the finer pauses (−40 dB, 0.12 s) are used, because some
+paragraph breaks in the voice are only ~0.2 s.
+Without word timestamps it falls back to a text-length estimate. Every boundary is printed for checking.
 Frames are at 30 fps; `start` is the first voiced frame (floor), `end` the last (ceil).
 """
 import json, math, os, re, subprocess, sys
@@ -22,8 +24,8 @@ def duration(path):
     return float(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', path], capture_output=True, text=True).stdout)
 
 
-def segments(path):
-    out = subprocess.run(['ffmpeg', '-hide_banner', '-i', path, '-af', 'silencedetect=noise=-35dB:d=0.28', '-f', 'null', '-'], capture_output=True, text=True).stderr
+def segments(path, noise='-35dB', d=0.28):
+    out = subprocess.run(['ffmpeg', '-hide_banner', '-i', path, '-af', f'silencedetect=noise={noise}:d={d}', '-f', 'null', '-'], capture_output=True, text=True).stderr
     starts = [float(v) for v in re.findall(r'silence_start: ([\d.]+)', out)]
     ends = [float(v) for v in re.findall(r'silence_end: ([\d.]+)', out)]
     total = duration(path)
@@ -85,25 +87,120 @@ def group(segs, texts):
     return out
 
 
+
+DIAC = re.compile('[\u064B-\u0652\u0670\u0654\u0655\u200c\u200d]')
+
+
+def norm(text):
+    """Letters only, for aligning the transcript to the scenario: no tone tags, diacritics, half-spaces or punctuation."""
+    text = re.sub(r'\[[^\]]*\]', ' ', text)
+    text = DIAC.sub('', text)
+    text = text.translate(str.maketrans({'ي': 'ی', 'ك': 'ک', 'ۀ': 'ه', 'ة': 'ه', 'أ': 'ا', 'إ': 'ا', 'آ': 'ا', 'ؤ': 'و'}))
+    return ''.join(ch for ch in text.lower() if ch.isalnum())
+
+
+def word_times(path):
+    """Per-letter times of the transcript: [(letter, time)]."""
+    if not os.path.exists(path):
+        return None
+    out = []
+    for w in json.load(open(path, encoding='utf-8')):
+        letters = norm(w['w'])
+        for i, ch in enumerate(letters):
+            out.append((ch, w['start'] + (w['end'] - w['start']) * i / max(1, len(letters))))
+    return out
+
+
+def starts_from_words(texts, letters):
+    """Estimated start time of each text, from the letter alignment."""
+    import difflib
+    scen, owner = [], []
+    for i, t in enumerate(texts):
+        for ch in norm(t):
+            scen.append(ch)
+            owner.append(i)
+    trans = [c for c, _ in letters]
+    sm = difflib.SequenceMatcher(None, scen, trans, autojunk=False)
+    m = {}
+    for a, b, size in sm.get_matching_blocks():
+        for k in range(size):
+            m[a + k] = b + k
+    span = letters[-1][1] - letters[0][1]
+    per = span / max(1, len(trans))
+    starts, pos = [], 0
+    for i, t in enumerate(texts):
+        first = pos
+        k = first
+        while k < len(scen) and owner[k] == i and k not in m:
+            k += 1
+        if k < len(scen) and owner[k] == i:
+            starts.append(letters[m[k]][1] - (k - first) * per)
+        else:
+            starts.append(None)
+        pos += len(norm(t))
+    return starts
+
+
+def group_by_words(segs, texts, letters):
+    """Groups of segments per line, each line starting at the segment start nearest its word-aligned start."""
+    est = starts_from_words(texts, letters)
+    cuts, prev = [0], 0
+    for i in range(1, len(texts)):
+        t = est[i]
+        options = range(prev + 1, len(segs) - (len(texts) - 1 - i))
+        if t is None:
+            return None, est
+        j = min(options, key=lambda j: abs(segs[j][0] - t))
+        cuts.append(j)
+        prev = j
+    cuts.append(len(segs))
+    return [list(range(cuts[i], cuts[i + 1])) for i in range(len(texts))], est
+
+
 def main(n):
     c = clip(n)
     body = os.path.join(VIDEO, 'public', 'vo', f'clip{n:02d}-fa.wav')
     outro = os.path.join(VIDEO, 'public', 'vo', f'clip{n:02d}-outro-fa.wav')
     segs, total = segments(body)
-    groups = group(segs, [l['text'] for l in c['lines']])
+    texts = [l['text'] for l in c['lines']]
+    words = word_times(os.path.join(VIDEO, 'raw-vo', 'words', f'clip{n:02d}-body.json'))
+    est = [None] * len(texts)
+    groups = None
+    if words:
+        # ElevenLabs sometimes leaves only ~0.2 s between paragraphs, under README's d=0.28: with word timestamps the
+        # boundaries are chosen among the finer pauses (−40 dB, 0.12 s), each next to its word-aligned line start.
+        segs, total = segments(body, '-40dB', 0.12)
+        groups, est = group_by_words(segs, texts, words)
+    if groups is None:
+        groups = group(segs, texts)
+        print('  (no word timestamps: boundaries estimated from text length — check them)')
     lines = []
-    for l, g in zip(c['lines'], groups):
+    for l, g, e in zip(c['lines'], groups, est):
         a, b = segs[g[0]][0], segs[g[-1]][1]
         lines.append({'id': l['id'], 'start': math.floor(a * FPS), 'end': math.ceil(b * FPS), 'text': l['text']})
-        print(f"{l['id']:>4}  {a:6.2f}–{b:6.2f} s  frames {lines[-1]['start']:>4}–{lines[-1]['end']:<4}  ({len(g)} segment{'s' if len(g) > 1 else ''})")
+        flag = '' if e is None or abs(e - a) < 0.5 else f'   ! words say {e:.2f} s'
+        print(f"{l['id']:>4}  {a:6.2f}–{b:6.2f} s  frames {lines[-1]['start']:>4}–{lines[-1]['end']:<4}  ({len(g)} segment{'s' if len(g) > 1 else ''}){flag}")
     voice_frames = math.ceil(total * FPS)
     body_frames = voice_frames + 30
     osegs, ototal = segments(outro)
     of = [{'start': math.floor(a * FPS), 'end': math.ceil(b * FPS)} for a, b in osegs]
-    # Rows tick with the outro narration, as in clip 01: row 1 at 30, row 2 six frames after the second clause starts,
-    # the button one frame after «بزن بریم» starts (the voice starts at outro frame 6).
-    row2 = 6 + of[1]['start'] + 6 if len(of) >= 3 else 88
-    button = 6 + of[-1]['start'] + 1 if len(of) >= 3 else 146
+    # Rows tick with the outro narration, as in clip 01: row 1 at 30, row 2 six frames after the second clause («و …»)
+    # starts, the button one frame after «بزن بریم» starts (the voice starts at outro frame 6). The clause starts come
+    # from the pauses when there are three, otherwise from the word timestamps.
+    if len(of) >= 3:
+        c2, c3 = of[1]['start'], of[-1]['start']
+    else:
+        ow = word_times(os.path.join(VIDEO, 'raw-vo', 'words', f'clip{n:02d}-outro.json'))
+        parts = re.split(r'(?<=،) (?=و )|(?<=\.) ', c['outro'])
+        st = starts_from_words(parts, ow) if ow and len(parts) == 3 else [None, None, None]
+        if st[1] is None or st[2] is None:
+            sys.exit('outro: cannot place the clauses (no pauses, no word timestamps)')
+        # snap «بزن بریم» to the last segment start if one is near
+        c2 = round(st[1] * FPS)
+        c3 = min([s['start'] for s in of] + [round(st[2] * FPS)], key=lambda v: abs(v - st[2] * FPS)) if of else round(st[2] * FPS)
+        print(f'  outro clauses from words: «و …» at frame {c2}, «بزن بریم» at frame {c3}')
+    row2 = 6 + c2 + 6
+    button = 6 + c3 + 1
     data = {
         'clip': n,
         'lines': lines,
@@ -113,10 +210,8 @@ def main(n):
         'outro': {'voiceFrames': math.ceil(ototal * FPS), 'segments': of, 'rows': [30, row2], 'button': button},
     }
     print(f'body voice {total:.2f} s → body {body_frames} frames; outro voice {ototal:.2f} s, segments {of}')
-    if len(of) != 3:
-        print(f'  ! outro has {len(of)} voiced segments (expected 3: clause, «و …», «بزن بریم»): check rows/button by ear')
-    if 6 + math.ceil(ototal * FPS) + 9 > 225 - 25:
-        print('  ! outro voice leaves less than 25 frames of full music inside the 225-frame outro')
+    if math.ceil(ototal * FPS) + 59 > 225:
+        print(f'  outro voice {math.ceil(ototal * FPS)} frames: the outro grows to {math.ceil(ototal * FPS) + 59} frames (kit outroFrames)')
     os.makedirs(os.path.join(VIDEO, 'src', 'clips', 'timing'), exist_ok=True)
     path = os.path.join(VIDEO, 'src', 'clips', 'timing', f'clip{n:02d}.json')
     json.dump(data, open(path, 'w', encoding='utf-8'), ensure_ascii=False, indent=2)

@@ -12,6 +12,11 @@ import { C, DISPLAY, clamp, fa, useFonts } from './theme';
 
 export const INTRO = 75;
 export const OUTRO = 225;
+/**
+ * Outro length for an outro voice of `voiceFrames`: 225 (README §1), or longer when the voice needs it, so that the
+ * full theme always gets the same tail as clip 01 (its 166-frame outro voice fits 225 exactly).
+ */
+export const outroFrames = (voiceFrames: number) => Math.max(OUTRO, voiceFrames + 59);
 /** Frames of silence after the last body word (README §1: body = voice + 30). */
 export const BODY_TAIL = 30;
 
@@ -146,7 +151,8 @@ export function ChapterClip({
   children: ReactNode;
 }) {
   useFonts();
-  const total = INTRO + bodyFrames + OUTRO;
+  const outro = outroFrames(outroVoiceFrames);
+  const total = INTRO + bodyFrames + outro;
   const { full, bed } = musicVolumes({ total, star: INTRO + star, voiceEnd: INTRO + bodyFrames + outroVoiceFrames + 9 });
   return (
     <AbsoluteFill style={{ background: C.paper }}>
@@ -156,7 +162,7 @@ export function ChapterClip({
       <Sequence from={INTRO} durationInFrames={bodyFrames}>
         {children}
       </Sequence>
-      <Sequence from={INTRO + bodyFrames - 8} durationInFrames={OUTRO + 8}>
+      <Sequence from={INTRO + bodyFrames - 8} durationInFrames={outro + 8}>
         <Outro lines={outroLines} voice={outroVoice} timing={outroTiming} showBit={showBit} />
       </Sequence>
       <Audio src={staticFile('music/theme.mp3')} volume={full} loop />
@@ -164,5 +170,5 @@ export function ChapterClip({
     </AbsoluteFill>
   );
 }
-/** Total frames of a chapter clip whose body lasts `bodyFrames`. */
-export const clipFrames = (bodyFrames: number) => INTRO + bodyFrames + OUTRO;
+/** Total frames of a chapter clip whose body lasts `bodyFrames` and whose outro voice lasts `outroVoiceFrames`. */
+export const clipFrames = (bodyFrames: number, outroVoiceFrames = 166) => INTRO + bodyFrames + outroFrames(outroVoiceFrames);
