@@ -628,7 +628,7 @@ function Body({ showBit }: { showBit: boolean }) {
       <Caption f={f} />
 
       {/* voice */}
-      <Audio src={staticFile('vo/clip01-fa.mp3')} />
+      <Audio src={staticFile('vo/clip01-fa.wav')} />
 
       {/* effects: one sound per kind of motion, always under the voice */}
       {TABLES.map((_, i) => (
@@ -732,7 +732,7 @@ function Outro({ lines, showBit }: { lines: [string, string]; showBit: boolean }
         <span style={{ fontFamily: DISPLAY, fontSize: 46, color: C.ink2 }}>از صفر تا قهرمان</span>
       </div>
       <Sequence from={6} layout="none">
-        <Audio src={staticFile('vo/clip01-outro-fa.mp3')} />
+        <Audio src={staticFile('vo/clip01-outro-fa.wav')} />
       </Sequence>
       <Sfx abs at={0} name="whoosh" />
       <Sfx abs at={38} name="check" volume={0.4} />
@@ -742,13 +742,16 @@ function Outro({ lines, showBit }: { lines: [string, string]; showBit: boolean }
   );
 }
 
-/** Music: full in the intro, low under the voice, a little warmer from "the third way", up again at the end. */
-const musicVolume = (f: number) => {
-  const third = INTRO + 866;
-  const voiceEnd = INTRO + BODY_LEN + 175;
-  const v = interpolate(f, [0, 8, 58, 84, third, third + 30, voiceEnd, voiceEnd + 14, CLIP01_FRAMES - 22, CLIP01_FRAMES - 2], [0, 0.5, 0.5, 0.09, 0.09, 0.15, 0.15, 0.45, 0.45, 0], clamp);
-  return v;
-};
+/**
+ * Music. The narration must stay crystal clear, so two copies of the theme play in turn:
+ * the full mix where nobody speaks (intro, the last seconds), and a "bed" copy under the voice
+ * with the speech band (around 3 kHz) and the top end pulled down, at a much lower level.
+ */
+const THIRD = INTRO + 866;
+const VOICE_END = INTRO + BODY_LEN + 175;
+const musicFull = (f: number) =>
+  interpolate(f, [0, 8, 58, 84, VOICE_END, VOICE_END + 14, CLIP01_FRAMES - 22, CLIP01_FRAMES - 2], [0, 0.5, 0.5, 0, 0, 0.45, 0.45, 0], clamp);
+const musicBed = (f: number) => interpolate(f, [58, 84, THIRD, THIRD + 30, VOICE_END, VOICE_END + 14], [0, 0.07, 0.07, 0.11, 0.11, 0], clamp);
 
 export function Clip01({ showBit = true }: Clip01Props) {
   useFonts();
@@ -763,7 +766,8 @@ export function Clip01({ showBit = true }: Clip01Props) {
       <Sequence from={INTRO + BODY_LEN - 8} durationInFrames={OUTRO + 8}>
         <Outro lines={['قراره چی بسازیم', 'نقشِ تو این وسط چیه']} showBit={showBit} />
       </Sequence>
-      <Audio src={staticFile('music/theme.mp3')} volume={musicVolume} />
+      <Audio src={staticFile('music/theme.mp3')} volume={musicFull} />
+      <Audio src={staticFile('music/theme-bed.mp3')} volume={musicBed} />
     </AbsoluteFill>
   );
 }
