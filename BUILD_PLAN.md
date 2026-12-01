@@ -124,7 +124,7 @@ Start at `docs/content-v3/README.md`. One unit is one pull request. Owner decisi
 | U6 | Act IV (15 to 20): café on the map, incidents, checkpoints, hero reorder | todo |
 | U7 | Audio: lexicon, `say` everywhere, `npm run narration`, exported scripts | todo |
 | U8 | New lab `share-card` (chapter 18) | todo |
-| U9 | Chapter openers: pilots for 1, 3, 14; the rest after approval | todo |
+| U9 | Chapter openers: pilots for 1, 3, 14; the rest after approval | in progress: clip 01 (welcome, fa) done → `public/media/ch/welcome-fa.mp4` (48.3 s, 1.48 MB) + poster; source `video/src/clips/Clip01.tsx`, notes in `clip-01-fa.md` §7; not yet shown on the chapter page; clips 3 and 14 to do |
 | U10 | Reading times from the formula, share cards, Bit context, docs | todo |
 
 ## Skipped by the owner
