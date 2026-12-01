@@ -1,6 +1,7 @@
-import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
-import { AbsoluteFill, Audio, Easing, Sequence, continueRender, delayRender, interpolate, staticFile, useCurrentFrame } from 'remotion';
+import { type CSSProperties, type ReactNode } from 'react';
+import { AbsoluteFill, Audio, Sequence, interpolate, staticFile, useCurrentFrame } from 'remotion';
 import { Bit } from '../Bit';
+import { C, INOUT, OUT, clamp, useFonts } from '../theme';
 
 /**
  * Chapter 1 opener (49 s, 30 fps, 1080 × 1080).
@@ -10,53 +11,11 @@ import { Bit } from '../Bit';
  */
 export type Clip01Props = { showBit?: boolean };
 
-const C = {
-  paper: '#fbf6ee',
-  paper2: '#f4ebdd',
-  card: '#fffdf9',
-  ink: '#2a211b',
-  ink2: '#6b5e52',
-  line: '#e6d9c6',
-  coral: '#ef6a4c',
-  coralSoft: '#fde3da',
-  mint: '#8fd5b5',
-  mintSoft: '#ddf3e8',
-  butter: '#ffd36a',
-  butterSoft: '#fff2cc',
-  sky: '#a6cdf3',
-  skySoft: '#e1eefb',
-  blush: '#f6bccb',
-  coffee: '#8a5a3b',
-};
-const OUT = Easing.bezier(0.23, 1, 0.32, 1);
-const INOUT = Easing.bezier(0.77, 0, 0.175, 1);
-const clamp = { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' } as const;
 const DISPLAY = 'Lalezar, Vazir, serif';
 const BODY = 'Vazir, sans-serif';
 const MONO = 'Mono, monospace';
 const STICKER = `8px 8px 0 ${C.ink}`;
 const fa = (n: number | string) => String(n).replace(/\d/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[Number(d)]);
-
-function useFonts() {
-  const [handle] = useState(() => delayRender('fonts'));
-  useEffect(() => {
-    const ar = 'U+0600-06FF, U+200C-200E, U+FB50-FDFF, U+FE70-FEFF';
-    const lat = 'U+0000-00FF, U+2010-2027';
-    const faces = [
-      new FontFace('Lalezar', `url(${staticFile('fonts/lalezar-arabic-400-normal.woff2')})`, { unicodeRange: ar }),
-      new FontFace('Lalezar', `url(${staticFile('fonts/lalezar-latin-400-normal.woff2')})`, { unicodeRange: lat }),
-      new FontFace('Vazir', `url(${staticFile('fonts/vazirmatn-arabic-wght-normal.woff2')})`, { weight: '100 900', unicodeRange: ar }),
-      new FontFace('Vazir', `url(${staticFile('fonts/vazirmatn-latin-wght-normal.woff2')})`, { weight: '100 900', unicodeRange: lat }),
-      new FontFace('Mono', `url(${staticFile('fonts/jetbrains-mono-latin-wght-normal.woff2')})`, { weight: '100 900' }),
-    ];
-    Promise.all(faces.map((f) => f.load().then((l) => document.fonts.add(l))))
-      .then(() => continueRender(handle))
-      .catch((e) => {
-        console.error(e);
-        continueRender(handle);
-      });
-  }, [handle]);
-}
 
 /* ───────── helpers ───────── */
 
@@ -90,13 +49,25 @@ const center: CSSProperties = { display: 'flex', alignItems: 'center', justifyCo
 const CUT_AT = 939;
 const CUT_LEN = 21;
 
-function Sfx({ at, name, volume = 0.25 }: { at: number; name: string; volume?: number }) {
+/** One sound effect. `until` (scenario frame) cuts it with a 6-frame fade, so nothing rings into a silence. */
+function Sfx({ at, name, volume = 0.25, until }: { at: number; name: string; volume?: number; until?: number }) {
+  const len = until ? until - at : 70;
   return (
-    <Sequence from={at > CUT_AT ? at - CUT_LEN : at} durationInFrames={70} layout="none">
-      <Audio src={staticFile(`sfx/${name}.wav`)} volume={volume} />
+    <Sequence from={at > CUT_AT ? at - CUT_LEN : at} durationInFrames={len} layout="none">
+      <Audio src={staticFile(`sfx/${name}.wav`)} volume={(i) => volume * interpolate(i, [len - 6, len], [1, 0], clamp)} />
     </Sequence>
   );
 }
+
+/* Word onsets measured on the voice-over (scenario frames). Where the scenario's frame was more than 5 frames from
+ * the word it names, the measured frame is used: see clip-01-fa.md §7. */
+const AT = {
+  site: 440, // «یه وب‌سایت» (scenario 410)
+  hours: 498, // «ساعتِ کاری» (scenario 506)
+  priceTag: 713, // «خیلی» (scenario 704)
+  timeTag: 819, // «وقت» (scenario 806)
+  strikeLeft: 829, // follows its tag (scenario 822)
+};
 
 /* ───────── caption bar ───────── */
 
@@ -229,8 +200,9 @@ function Tables({ f }: { f: number }) {
             {[-115, 115].map((off) => (
               <Box key={off} cx={t.x} cy={t.y + off} w={44} h={44} style={{ background: C.card, border: `5px solid ${C.ink}`, borderRadius: '50%', opacity: chairs }} />
             ))}
-            <Box cx={t.x} cy={t.y} w={150} h={150} style={{ ...sticker(C.coffee, 999), ...center, opacity: p, transform: `scale(${0.9 + 0.1 * p})`, fontFamily: DISPLAY, fontSize: 48, color: C.card, paddingTop: 6 }}>
-              {fa(t.n)}
+            <Box cx={t.x} cy={t.y} w={150} h={150} style={{ ...sticker(C.coffee, 999), ...center, opacity: p, transform: `scale(${0.9 + 0.1 * p})`, fontFamily: DISPLAY, fontSize: 48, color: C.card, paddingTop: 8 }}>
+              {/* «۶» carries its ink 1 px right of its advance */}
+              <span style={{ display: 'inline-block', transform: t.n === 6 ? 'translateX(-1px)' : undefined }}>{fa(t.n)}</span>
             </Box>
           </div>
         );
@@ -272,7 +244,7 @@ function Phone({ f }: { f: number }) {
         <Notif key={cy} cy={cy} bg={C.coralSoft} dot={C.coral} icon={<Handset slash />} label="بی‌پاسخ" style={enter(f, shakes[i], 12, -20)} />
       ))}
       {missed > 0 && (
-        <Box cx={702} cy={216} w={76} h={76} style={{ background: C.coral, border: `5px solid ${C.ink}`, borderRadius: '50%', ...center, fontFamily: DISPLAY, fontSize: 48, color: C.card, paddingTop: 6, transform: `scale(${interpolate(f - shakes[missed - 1], [0, 4, 8], [1, 1.15, 1], clamp)})` }}>
+        <Box cx={702} cy={216} w={76} h={76} style={{ background: C.coral, border: `5px solid ${C.ink}`, borderRadius: '50%', ...center, fontFamily: DISPLAY, fontSize: 48, color: C.card, paddingTop: 8, transform: `scale(${interpolate(f - shakes[missed - 1], [0, 4, 8], [1, 1.15, 1], clamp)})` }}>
           {fa(missed)}
         </Box>
       )}
@@ -314,7 +286,7 @@ function Grid({ f }: { f: number }) {
       ))}
       {/* headers */}
       {(['میز', '19', '20', '21'] as const).map((h, i) => (
-        <Box key={h} cx={[870, 670, 450, 230][i]} cy={292} w={180} h={70} style={{ ...center, fontFamily: DISPLAY, fontSize: 40, color: C.ink2 }}>
+        <Box key={h} cx={[870, 670, 450, 230][i]} cy={292} w={180} h={70} style={{ ...center, fontFamily: DISPLAY, fontSize: 40, color: C.ink2, paddingTop: i ? 7 : 0 }}>
           {i ? fa(h) : h}
         </Box>
       ))}
@@ -330,7 +302,7 @@ function Grid({ f }: { f: number }) {
       {/* red outline + ×2 badge */}
       <div style={{ position: 'absolute', left: 340, top: 470, width: 220, height: 140, border: `6px solid ${C.coral}`, borderRadius: 10, boxSizing: 'border-box', opacity: bad }} />
       {f >= 350 && (
-        <Box cx={352} cy={478} w={64} h={64} style={{ background: C.coral, border: `5px solid ${C.ink}`, borderRadius: '50%', ...center, fontFamily: DISPLAY, fontSize: 34, color: C.card, paddingTop: 4, transform: `scale(${pop(f, 350)})` }}>
+        <Box cx={352} cy={478} w={64} h={64} style={{ background: C.coral, border: `5px solid ${C.ink}`, borderRadius: '50%', ...center, fontFamily: DISPLAY, fontSize: 34, color: C.card, paddingTop: 5, transform: `scale(${pop(f, 350)})` }}>
           ×{fa(2)}
         </Box>
       )}
@@ -360,25 +332,37 @@ function Part({ kind, w, h, vertical = false, style }: { kind: 'menu' | 'hours' 
   return (
     <div
       dir="rtl"
-      style={{ width: w, height: h, background: bg, border: `4px solid ${C.ink}`, borderRadius: 18, boxSizing: 'border-box', display: 'flex', flexDirection: vertical ? 'column' : 'row', alignItems: 'center', justifyContent: vertical ? 'space-evenly' : 'space-between', padding: vertical ? '10px 16px' : '0 26px', ...style }}
+      style={{ width: w, height: h, background: bg, border: `4px solid ${C.ink}`, borderRadius: 18, boxSizing: 'border-box', display: 'flex', flexDirection: vertical ? 'column' : 'row', alignItems: 'center', justifyContent: vertical ? 'flex-start' : 'space-between', padding: vertical ? '16px 16px 24px' : '0 26px', ...style }}
     >
-      <span style={{ fontFamily: DISPLAY, fontSize: 40, color: C.ink }}>{title}</span>
-      {art}
+      {vertical ? (
+        <>
+          {/* fixed title line and art area, so the three cards line up */}
+          <div style={{ height: 90, ...center, flex: 'none' }}>
+            <span style={{ fontFamily: DISPLAY, fontSize: 40, color: C.ink }}>{title}</span>
+          </div>
+          <div style={{ flex: 1, alignSelf: 'stretch', ...center }}>{art}</div>
+        </>
+      ) : (
+        <>
+          <span style={{ fontFamily: DISPLAY, fontSize: 40, color: C.ink }}>{title}</span>
+          {art}
+        </>
+      )}
     </div>
   );
 }
 
 function Wireframe({ f }: { f: number }) {
-  if (f < 410 || f >= 620) return null;
+  if (f < AT.site || f >= 620) return null;
   const k = prog(f, 575, 17, INOUT);
   const parts: { kind: 'menu' | 'hours' | 'book'; at: number; cy: number }[] = [
     { kind: 'menu', at: 478, cy: 340 },
-    { kind: 'hours', at: 506, cy: 510 },
+    { kind: 'hours', at: AT.hours, cy: 510 },
     { kind: 'book', at: 534, cy: 680 },
   ];
   return (
     <div style={{ position: 'absolute', inset: 0, transformOrigin: '540px 480px', transform: `translateY(${-40 * k}px) scale(${1 - 0.3 * k})`, opacity: (1 - 0.7 * k) * fade(f, 606, 620) }}>
-      <div style={{ position: 'absolute', inset: 0, ...enter(f, 410, 18, 60) }}>
+      <div style={{ position: 'absolute', inset: 0, ...enter(f, AT.site, 18, 60) }}>
         <Box cx={540} cy={480} w={460} h={700} style={{ ...sticker(C.card, 44), overflow: 'hidden' }}>
           <div style={{ height: 80, background: C.paper2, borderBottom: `3px solid ${C.ink}`, ...center, fontFamily: DISPLAY, fontSize: 40, color: C.ink, paddingTop: 4 }}>کافه سحر</div>
         </Box>
@@ -405,8 +389,8 @@ function Strike({ f, at, flip }: { f: number; at: number; flip?: boolean }) {
 function OptionCard({ f, side }: { f: number; side: 'right' | 'left' }) {
   const right = side === 'right';
   const at = right ? 618 : 764;
-  const tagAt = right ? 704 : 806;
-  const strikeAt = right ? 730 : 822;
+  const tagAt = right ? AT.priceTag : AT.timeTag;
+  const strikeAt = right ? 730 : AT.strikeLeft;
   if (f < at || f >= 866) return null;
   const p = prog(f, at, 18);
   const dim = fade(f, strikeAt + 14, strikeAt + 22, 1, 0.45);
@@ -474,12 +458,14 @@ function ThirdWay({ f }: { f: number }) {
   );
 }
 
+/* Scene 8: each row enters on its verb, measured on the voice-over (scenario ≈1085/1115/1145/1175, "tune by ear"). */
 const STEPS = [
-  { label: 'طرح', at: 1085, cy: 420 },
-  { label: 'ساخت', at: 1115, cy: 510 },
-  { label: 'تست', at: 1145, cy: 600 },
-  { label: 'انتشار', at: 1175, cy: 690 },
+  { label: 'طرح', at: 1082, cy: 420 },
+  { label: 'ساخت', at: 1109, cy: 510 },
+  { label: 'تست', at: 1133, cy: 600 },
+  { label: 'انتشار', at: 1163, cy: 690 },
 ];
+const CHEER_AT = STEPS[3].at + 8; // the last tick (scenario 1183)
 const CLICKS = [1226, 1242, 1258, 1274];
 const ASK = 'یه وب‌سایت برای کافه می‌خوام.';
 const URL = 'cafe-sahar.ir';
@@ -600,7 +586,7 @@ export function Clip01({ showBit = true }: Clip01Props) {
   const raw = useCurrentFrame();
   const f = raw < CUT_AT ? raw : raw + CUT_LEN;
   const bitY = 810 + 30 * prog(f, 1022, 16, INOUT);
-  const bitMood = (f >= 1183 && f < 1295) || f >= 1398 ? 'cheer' : 'happy';
+  const bitMood = (f >= CHEER_AT && f < 1295) || f >= 1398 ? 'cheer' : 'happy';
   return (
     <AbsoluteFill style={{ background: C.paper, overflow: 'hidden' }}>
       <Tables f={f} />
@@ -622,7 +608,7 @@ export function Clip01({ showBit = true }: Clip01Props) {
 
       {showBit && f >= 980 && (
         <div style={{ position: 'absolute', left: 130 - 75, top: bitY - 82, ...enter(f, 980, 14, 30) }}>
-          <Bit size={150} mood={bitMood} hopAt={f >= 1398 ? 1398 - CUT_LEN : f >= 1183 ? 1183 - CUT_LEN : undefined} seed={2} />
+          <Bit size={150} mood={bitMood} hopAt={f >= 1398 ? 1398 - CUT_LEN : f >= CHEER_AT ? CHEER_AT - CUT_LEN : undefined} seed={2} />
         </div>
       )}
 
@@ -644,15 +630,15 @@ export function Clip01({ showBit = true }: Clip01Props) {
       <Sfx at={312} name="snap" />
       <Sfx at={338} name="snap" />
       <Sfx at={350} name="thud" volume={0.3} />
-      <Sfx at={410} name="whoosh" volume={0.2} />
+      <Sfx at={AT.site} name="whoosh" volume={0.2} />
       <Sfx at={478} name="tick" />
-      <Sfx at={506} name="tick" />
+      <Sfx at={AT.hours} name="tick" />
       <Sfx at={534} name="tick" />
       <Sfx at={618} name="whoosh" volume={0.2} />
       <Sfx at={730} name="draw" volume={0.3} />
       <Sfx at={764} name="whoosh" volume={0.2} />
-      <Sfx at={822} name="draw" volume={0.3} />
-      <Sfx at={894} name="chime" volume={0.3} />
+      <Sfx at={AT.strikeLeft} name="draw" volume={0.3} />
+      <Sfx at={894} name="chime" volume={0.3} until={932} /> {/* the pause after «خودت بسازیش!» is silent */}
       <Sfx at={967} name="whoosh" volume={0.2} />
       {[1034, 1040, 1046, 1052, 1058, 1064, 1070].map((t) => (
         <Sfx key={t} at={t} name="tick" volume={0.1} />
