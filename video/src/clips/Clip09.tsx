@@ -69,29 +69,10 @@ const CAPS: Cap[] = [
   { at: L1, text: 'صاحبِ حساب‌ها تویی' },
   { at: L2, text: 'شش تا حساب' },
   { at: L3, text: 'یه رمز برای همه؟' },
-  { at: L4, text: null }, // drawn by TwoFaCaption: the kit's Bidi splits «2FA» (a Latin run starting with a digit)
+  { at: L4, text: 'رمزِ جدا + 2FA' },
   { at: L5, text: 'پنج دقیقه، الان' },
 ];
 
-/**
- * The L4 caption «رمزِ جدا + 2FA», drawn like the kit's Caption (same box, font, enter and leave) but with «2FA» as one
- * left-to-right run: the kit's Bidi only isolates Latin runs that start with a letter, so it shows «FA2».
- */
-function TwoFaCaption({ f, at, until }: { f: number; at: number; until: number }) {
-  if (f < at || f >= until) return null;
-  const p = prog(f, at, 14);
-  const out = fade(f, until - 8, until);
-  return (
-    <div style={{ position: 'absolute', left: 0, right: 0, top: 950, height: 0, ...center }}>
-      <div dir="rtl" style={{ ...sticker(C.card, 18), padding: '14px 36px 10px', fontFamily: DISPLAY, fontSize: 52, lineHeight: 1.25, color: C.ink, whiteSpace: 'nowrap', opacity: p * out, transform: `translateY(${(1 - p) * 16}px)` }}>
-        رمزِ جدا +{' '}
-        <bdi dir="ltr" style={{ fontFamily: MONO, fontWeight: 700, fontSize: '0.78em' }}>
-          2FA
-        </bdi>
-      </div>
-    </div>
-  );
-}
 
 /* ───────── small drawings (not in the kit) ───────── */
 
@@ -361,7 +342,6 @@ function Body({ showBit }: { showBit: boolean }) {
       )}
 
       <Caption f={f} caps={CAPS} />
-      <TwoFaCaption f={f} at={L4} until={L5} />
 
       {/* voice */}
       <Audio src={staticFile('vo/clip09-fa.wav')} />

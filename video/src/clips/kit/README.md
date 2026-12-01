@@ -47,20 +47,20 @@ and both music tracks with the README §3 volumes. Nothing else needs to handle 
 | `C`, `OUT`, `INOUT`, `clamp`, `DISPLAY`, `BODY`, `MONO`, `fa`, `useFonts` | theme.ts | palette, curves, fonts, Persian digits |
 | `prog`, `enter`, `pop`, `fade`, `shake`, `press`, `typed` | motion.ts | frame → value helpers |
 | `Box`, `sticker`, `center`, `rowAt` | Box.tsx | centre-addressed box, sticker look |
-| `Bidi` | Bidi.tsx | Persian with Latin runs left-to-right |
-| `Caption`, `Cap` | Caption.tsx | caption bar at y = 950 |
+| `Bidi` | Bidi.tsx | Persian with Latin runs left-to-right (a run may start with digits: «2FA»); «←», «✓», «✗» drawn, since Lalezar has none |
+| `Caption`, `Cap` | Caption.tsx | caption bar at y = 950; a cue's `text` is a string (through `Bidi`) or a ready-made node |
 | `Sfx`, `FxName` | Sfx.tsx | one effect from `public/fx` |
 | `Card` | Card.tsx | icon + title + tag card, optional strike and dim |
 | `Strike` | Strike.tsx | coral diagonal over a card |
 | `Phone`, `Notif` | Phone.tsx | phone (screen content via `screen`), notification |
-| `Window`, `Browser`, `ChatWindow`, `RequestBubble`, `Caret` | Window.tsx | window with dots, agent title, typed address and padlock |
+| `Window`, `Browser`, `ChatWindow`, `RequestBubble`, `Caret` | Window.tsx | window with dots, agent title (`titleSize`, 34; raise it for a scaled-down window), typed address and padlock |
 | `StepRow` | StepRow.tsx | tick row with optional «تأیید» button |
 | `Pill` | Pill.tsx | small coloured label |
 | `BigLine` | BigLine.tsx | very large line with a coral underline under one word |
 | `Badge` | Badge.tsx | small circle with a number or sign |
 | `Pointer` | Pointer.tsx | the dot that moves to buttons and clicks |
 | `Part` | Part.tsx | café page parts: menu, hours, booking |
-| `Handset`, `Bubble`, `Clock`, `Tick`, `Building`, `Laptop`, `Coins`, `Hourglass` | glyphs.tsx | icons |
+| `Handset`, `Bubble`, `Clock`, `Tick`, `Cross`, `QuestionMark`, `BigQuestion`, `Building`, `Laptop`, `Coins`, `Hourglass` | glyphs.tsx | icons |
 | `Intro`, `Outro`, `musicVolumes`, `ChapterClip`, `clipFrames`, `outroFrames`, `INTRO`, `OUTRO` | Frame.tsx | the shared frame |
 | `ClipTiming`, `lineStart`, `lineEnd` | timing.ts | the timing file |
 

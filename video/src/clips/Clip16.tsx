@@ -1,4 +1,4 @@
-import type { CSSProperties, ReactNode } from 'react';
+import type { CSSProperties } from 'react';
 import { AbsoluteFill, Audio, interpolate, staticFile, useCurrentFrame } from 'remotion';
 import { Bit } from '../Bit';
 import timing from './timing/clip16.json';
@@ -66,59 +66,16 @@ const STAR = L('L2');
 
 /* ───────── caption bar ───────── */
 
-/** L4's caption has arrows, which Lalezar lacks: it is drawn by `ArrowCaption` while the kit bar is hidden. */
 const CAPS: Cap[] = [
   { at: L('L1') + 2, text: 'لاته: ۹٬۰۰۰ ؟!' },
   { at: L('L2'), text: 'اول: Rollback' },
   { at: L('L3'), text: 'حالا با خیالِ راحت' },
-  { at: L('L4'), text: null },
+  { at: L('L4'), text: 'Build ← Test ← Deploy' },
   { at: L('L5'), text: 'خودکار، هر بار' },
 ];
 
 /** A left arrow in ink (the flow goes right to left). */
-const Arrow = () => (
-  <svg width={46} height={30} viewBox="0 0 46 30" style={{ flex: 'none' }}>
-    <path d="M42 15 H8 M18 5 L6 15 L18 25" fill="none" stroke={C.ink} strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
-  </svg>
-);
-const Mono = ({ children }: { children: ReactNode }) => (
-  <span dir="ltr" style={{ fontFamily: MONO, fontWeight: 700, fontSize: 52 * 0.78 }}>
-    {children}
-  </span>
-);
 
-/** The kit caption bar, drawn with the same look and motion, holding «Build ← Test ← Deploy» (arrows drawn). */
-function ArrowCaption({ f, from, to }: { f: number; from: number; to: number }) {
-  if (f < from || f >= to) return null;
-  const p = prog(f, from, 14);
-  const out = fade(f, to - 8, to);
-  return (
-    <div style={{ position: 'absolute', left: 0, right: 0, top: 950, height: 0, ...center }}>
-      <div
-        dir="rtl"
-        style={{
-          ...sticker(C.card, 18),
-          padding: '14px 36px 10px',
-          height: 81,
-          boxSizing: 'border-box',
-          display: 'flex',
-          alignItems: 'center',
-          gap: 18,
-          color: C.ink,
-          whiteSpace: 'nowrap',
-          opacity: p * out,
-          transform: `translateY(${(1 - p) * 16}px)`,
-        }}
-      >
-        <Mono>Build</Mono>
-        <Arrow />
-        <Mono>Test</Mono>
-        <Arrow />
-        <Mono>Deploy</Mono>
-      </div>
-    </div>
-  );
-}
 
 /* ───────── L1–L3 · the phone with the menu ───────── */
 
@@ -499,7 +456,6 @@ function Body({ showBit }: { showBit: boolean }) {
       )}
 
       <Caption f={f} caps={CAPS} />
-      <ArrowCaption f={f} from={L('L4')} to={L('L5')} />
 
       {/* voice */}
       <Audio src={staticFile('vo/clip16-fa.wav')} />

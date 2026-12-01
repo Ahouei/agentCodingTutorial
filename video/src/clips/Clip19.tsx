@@ -4,8 +4,9 @@ import { Bit, type BitMood } from '../Bit';
 import timing from './timing/clip19.json';
 import {
   BODY,
+  type Cap,
   Badge,
-  Bidi,
+  Caption,
   Box,
   C,
   ChapterClip,
@@ -66,63 +67,11 @@ const STAR = L('L4');
 
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 
-/* ───────── caption bar ───────── */
-
-/**
- * The kit's caption bar, but a cue may also be a ready-made node: the kit's `Bidi` splits «2FA» into «2» + «FA» and
- * shows it as «FA2», so the L4 cue isolates its Latin words by hand. Same look and timing as kit/Caption.
- */
-type Cue = { at: number; text: ReactNode; size?: number };
-
-function CaptionBar({ f, cues }: { f: number; cues: Cue[] }) {
-  let i = -1;
-  for (let k = 0; k < cues.length; k++) if (cues[k].at <= f) i = k;
-  if (i < 0) return null;
-  const cue = cues[i];
-  const next = cues[i + 1];
-  const p = prog(f, cue.at, 14);
-  const out = next ? fade(f, next.at - 8, next.at) : 1;
-  return (
-    <div style={{ position: 'absolute', left: 0, right: 0, top: 950, height: 0, ...center }}>
-      <div
-        dir="rtl"
-        style={{
-          ...sticker(C.card, 18),
-          padding: '14px 36px 10px',
-          fontFamily: DISPLAY,
-          fontSize: cue.size ?? 52,
-          lineHeight: 1.25,
-          color: C.ink,
-          whiteSpace: 'nowrap',
-          opacity: p * out,
-          transform: `translateY(${(1 - p) * 16}px)`,
-        }}
-      >
-        {typeof cue.text === 'string' ? <Bidi s={cue.text} /> : cue.text}
-      </div>
-    </div>
-  );
-}
-
-/** A Latin word inside a Persian caption, kept left-to-right in its own isolate (as kit/Bidi draws it). */
-const Ltr = ({ s }: { s: string }) => (
-  <bdi dir="ltr" style={{ fontFamily: MONO, fontWeight: 700, fontSize: '0.78em' }}>
-    {s}
-  </bdi>
-);
-
-const CUES: Cue[] = [
+const CAPS: Cap[] = [
   { at: L('L1'), text: 'ساعت ۳ صبح' },
   { at: L('L2'), text: '۴۰۰ رزروِ جعلی' },
   { at: L('L3'), text: 'ربات‌ها همه‌جا رو می‌گردن' },
-  {
-    at: L('L4'),
-    text: (
-      <>
-        سپر · <Ltr s="2FA" /> · <Ltr s="Secrets" />
-      </>
-    ),
-  },
+  { at: L('L4'), text: 'سپر · 2FA · Secrets' },
   { at: L('L5'), text: 'ماهی یه بار، ده دقیقه' },
 ];
 
@@ -612,7 +561,7 @@ function Body({ showBit }: { showBit: boolean }) {
         </div>
       )}
 
-      <CaptionBar f={f} cues={CUES} />
+      <Caption f={f} caps={CAPS} />
 
       {/* voice */}
       <Audio src={staticFile('vo/clip19-fa.wav')} />

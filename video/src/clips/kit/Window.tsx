@@ -28,6 +28,7 @@ export function Window({
   bar = 72,
   title,
   titleOpacity = 1,
+  titleSize = 34,
   address,
   style,
   children,
@@ -40,6 +41,8 @@ export function Window({
   bar?: number;
   title?: string;
   titleOpacity?: number;
+  /** Title font size (34). Raise it when the window is drawn scaled down, so the title stays readable. */
+  titleSize?: number;
   address?: Address;
   style?: CSSProperties;
   children?: ReactNode;
@@ -58,7 +61,7 @@ export function Window({
         {title !== undefined && (
           <div style={{ position: 'absolute', right: 24, top: 0, bottom: 0, display: 'flex', alignItems: 'center', gap: 14, flexDirection: 'row-reverse', opacity: titleOpacity }}>
             <div style={{ width: 44, height: 44, borderRadius: '50%', background: C.mint, border: `3px solid ${C.ink}`, boxSizing: 'border-box' }} />
-            <span style={{ fontFamily: MONO, fontWeight: 700, fontSize: 34, color: C.ink }}>{title}</span>
+            <span style={{ fontFamily: MONO, fontWeight: 700, fontSize: titleSize, color: C.ink }}>{title}</span>
           </div>
         )}
         {address && (
