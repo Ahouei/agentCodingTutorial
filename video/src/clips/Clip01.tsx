@@ -90,10 +90,10 @@ const center: CSSProperties = { display: 'flex', alignItems: 'center', justifyCo
 const CUT_AT = 939;
 const CUT_LEN = 21;
 
-function Sfx({ at, name, volume = 0.25 }: { at: number; name: string; volume?: number }) {
+function Sfx({ at, name, volume = 0.35, dur = 70, abs = false }: { at: number; name: string; volume?: number; dur?: number; abs?: boolean }) {
   return (
-    <Sequence from={at > CUT_AT ? at - CUT_LEN : at} durationInFrames={70} layout="none">
-      <Audio src={staticFile(`sfx/${name}.wav`)} volume={volume} />
+    <Sequence from={!abs && at > CUT_AT ? at - CUT_LEN : at} durationInFrames={dur} layout="none">
+      <Audio src={staticFile(`fx/${name}.mp3`)} volume={volume} />
     </Sequence>
   );
 }
@@ -595,8 +595,7 @@ function Pointer({ f }: { f: number }) {
 
 /* ───────── the clip ───────── */
 
-export function Clip01({ showBit = true }: Clip01Props) {
-  useFonts();
+function Body({ showBit }: { showBit: boolean }) {
   const raw = useCurrentFrame();
   const f = raw < CUT_AT ? raw : raw + CUT_LEN;
   const bitY = 810 + 30 * prog(f, 1022, 16, INOUT);
@@ -631,43 +630,140 @@ export function Clip01({ showBit = true }: Clip01Props) {
       {/* voice */}
       <Audio src={staticFile('vo/clip01-fa.mp3')} />
 
-      {/* ambience: never louder than 0.3, the voice stays in front */}
+      {/* effects: one sound per kind of motion, always under the voice */}
       {TABLES.map((_, i) => (
-        <Sfx key={i} at={4 + i * 6} name="pop" />
+        <Sfx key={i} at={4 + i * 6} name="pop" volume={0.5} />
       ))}
-      <Sfx at={92} name="whoosh" volume={0.2} />
-      <Sfx at={112} name="ding" />
-      <Sfx at={126} name="ding" />
-      <Sfx at={170} name="thud" volume={0.25} />
-      <Sfx at={196} name="thud" volume={0.2} />
-      <Sfx at={222} name="thud" volume={0.15} />
-      <Sfx at={312} name="snap" />
-      <Sfx at={338} name="snap" />
-      <Sfx at={350} name="thud" volume={0.3} />
-      <Sfx at={410} name="whoosh" volume={0.2} />
-      <Sfx at={478} name="tick" />
-      <Sfx at={506} name="tick" />
-      <Sfx at={534} name="tick" />
-      <Sfx at={618} name="whoosh" volume={0.2} />
-      <Sfx at={730} name="draw" volume={0.3} />
-      <Sfx at={764} name="whoosh" volume={0.2} />
-      <Sfx at={822} name="draw" volume={0.3} />
-      <Sfx at={894} name="chime" volume={0.3} />
-      <Sfx at={967} name="whoosh" volume={0.2} />
-      {[1034, 1040, 1046, 1052, 1058, 1064, 1070].map((t) => (
-        <Sfx key={t} at={t} name="tick" volume={0.1} />
-      ))}
+      <Sfx at={92} name="whoosh" />
+      <Sfx at={112} name="notify" volume={0.3} />
+      <Sfx at={126} name="notify" volume={0.25} />
+      <Sfx at={170} name="buzz" volume={0.4} />
+      <Sfx at={196} name="buzz" volume={0.32} />
+      <Sfx at={222} name="buzz" volume={0.25} />
+      <Sfx at={312} name="paper" volume={0.4} />
+      <Sfx at={338} name="paper" volume={0.4} />
+      <Sfx at={350} name="error" volume={0.4} />
+      <Sfx at={410} name="whoosh" />
+      <Sfx at={478} name="click" volume={0.45} />
+      <Sfx at={506} name="click" volume={0.45} />
+      <Sfx at={534} name="click" volume={0.45} />
+      <Sfx at={618} name="whoosh" />
+      <Sfx at={730} name="scratch" volume={0.45} />
+      <Sfx at={764} name="whoosh" />
+      <Sfx at={822} name="scratch" volume={0.45} />
+      <Sfx at={894} name="check" volume={0.4} />
+      <Sfx at={977} name="whoosh" />
+      <Sfx at={1034} name="typing" volume={0.5} dur={44} />
       {STEPS.map((s) => (
-        <Sfx key={s.label} at={s.at + 8} name="check" volume={0.3} />
+        <Sfx key={s.label} at={s.at + 8} name="check" volume={0.4} />
       ))}
       {CLICKS.map((t) => (
-        <Sfx key={t} at={t} name="pop" />
+        <Sfx key={t} at={t} name="click" volume={0.5} />
       ))}
-      {[1316, 1322, 1328, 1334, 1340].map((t) => (
-        <Sfx key={t} at={t} name="tick" volume={0.1} />
-      ))}
-      <Sfx at={1346} name="check" volume={0.3} />
-      <Sfx at={1398} name="sparkle" volume={0.3} />
+      <Sfx at={1316} name="typing" volume={0.5} dur={28} />
+      <Sfx at={1346} name="lock" volume={0.5} />
+      <Sfx at={1398} name="success" volume={0.4} />
+    </AbsoluteFill>
+  );
+}
+
+/* ───────── intro and outro: the same frame around every chapter clip ───────── */
+
+const INTRO = 75;
+const BODY_LEN = 1420;
+const OUTRO = 225;
+export const CLIP01_FRAMES = INTRO + BODY_LEN + OUTRO;
+
+function Intro({ chapter, title }: { chapter: number; title: string }) {
+  const f = useCurrentFrame();
+  const out = fade(f, 64, 75);
+  return (
+    <AbsoluteFill style={{ background: C.paper, opacity: out, transform: `scale(${1 + 0.04 * (1 - out)})` }}>
+      <div style={{ position: 'absolute', left: 540 - 120, top: 400 - 150 }}>
+        <Bit size={240} mood={f >= 36 ? 'cheer' : 'happy'} assemble={prog(f, 4, 30)} hopAt={36} />
+      </div>
+      <div dir="rtl" style={{ position: 'absolute', left: 0, right: 0, top: 640, height: 0, ...center, ...enter(f, 22, 16) }}>
+        <span style={{ fontFamily: DISPLAY, fontSize: 120, color: C.ink, whiteSpace: 'nowrap' }}>از صفر تا قهرمان</span>
+      </div>
+      <div style={{ position: 'absolute', left: 0, right: 0, top: 800, height: 0, ...center }}>
+        <div dir="rtl" style={{ ...sticker(C.butter, 18), padding: '12px 40px 8px', fontFamily: DISPLAY, fontSize: 52, color: C.ink, whiteSpace: 'nowrap', ...enter(f, 38, 14) }}>
+          فصل {fa(chapter)} · {title}
+        </div>
+      </div>
+      <Sfx abs at={6} name="pop" volume={0.5} />
+      <Sfx abs at={36} name="success" volume={0.3} />
+    </AbsoluteFill>
+  );
+}
+
+function Outro({ lines, showBit }: { lines: [string, string]; showBit: boolean }) {
+  const f = useCurrentFrame();
+  const rows = [
+    { text: lines[0], at: 30, cy: 410 },
+    { text: lines[1], at: 88, cy: 570 },
+  ];
+  return (
+    <AbsoluteFill style={{ background: C.paper, opacity: prog(f, 0, 10) }}>
+      <div style={{ position: 'absolute', left: 0, right: 0, top: 240, height: 0, ...center }}>
+        <div dir="rtl" style={{ ...sticker(C.butter, 18), padding: '12px 40px 8px', fontFamily: DISPLAY, fontSize: 56, color: C.ink, ...enter(f, 8, 14) }}>
+          تو این فصل
+        </div>
+      </div>
+      {rows.map((r) => {
+        const done = prog(f, r.at + 8, 8);
+        return (
+          <Box key={r.text} cx={540} cy={r.cy} w={760} h={120} style={{ ...sticker(C.card), display: 'flex', alignItems: 'center', gap: 24, padding: '0 32px', direction: 'rtl', ...enter(f, r.at, 14, 20) }}>
+            <div style={{ width: 56, height: 56, borderRadius: '50%', border: `4px solid ${C.ink}`, background: done > 0 ? C.mint : C.card, boxSizing: 'border-box', ...center, flex: 'none' }}>
+              <Tick p={done} size={32} />
+            </div>
+            <span style={{ fontFamily: DISPLAY, fontSize: 54, color: C.ink, paddingTop: 6, whiteSpace: 'nowrap' }}>{r.text}</span>
+          </Box>
+        );
+      })}
+      <Box cx={showBit ? 610 : 540} cy={770} w={440} h={120} style={{ ...sticker(C.coral, 28), ...center, fontFamily: DISPLAY, fontSize: 64, color: C.ink, paddingTop: 6, opacity: prog(f, 146, 8), transform: `scale(${pop(f, 146, 12, 1.08)})` }}>
+        شروع فصل
+      </Box>
+      {showBit && f >= 140 && (
+        <div style={{ position: 'absolute', left: 270 - 85, top: 770 - 100, ...enter(f, 140, 12, 24) }}>
+          <Bit size={170} mood="cheer" hopAt={150} seed={1} />
+        </div>
+      )}
+      <div dir="rtl" style={{ position: 'absolute', left: 0, right: 0, top: 950, height: 0, ...center, opacity: prog(f, 150, 14) }}>
+        <span style={{ fontFamily: DISPLAY, fontSize: 46, color: C.ink2 }}>از صفر تا قهرمان</span>
+      </div>
+      <Sequence from={6} layout="none">
+        <Audio src={staticFile('vo/clip01-outro-fa.mp3')} />
+      </Sequence>
+      <Sfx abs at={0} name="whoosh" />
+      <Sfx abs at={38} name="check" volume={0.4} />
+      <Sfx abs at={96} name="check" volume={0.4} />
+      <Sfx abs at={146} name="success" volume={0.4} />
+    </AbsoluteFill>
+  );
+}
+
+/** Music: full in the intro, low under the voice, a little warmer from "the third way", up again at the end. */
+const musicVolume = (f: number) => {
+  const third = INTRO + 866;
+  const voiceEnd = INTRO + BODY_LEN + 175;
+  const v = interpolate(f, [0, 8, 58, 84, third, third + 30, voiceEnd, voiceEnd + 14, CLIP01_FRAMES - 22, CLIP01_FRAMES - 2], [0, 0.5, 0.5, 0.09, 0.09, 0.15, 0.15, 0.45, 0.45, 0], clamp);
+  return v;
+};
+
+export function Clip01({ showBit = true }: Clip01Props) {
+  useFonts();
+  return (
+    <AbsoluteFill style={{ background: C.paper }}>
+      <Sequence durationInFrames={INTRO}>
+        <Intro chapter={1} title="خوش‌آمد" />
+      </Sequence>
+      <Sequence from={INTRO} durationInFrames={BODY_LEN}>
+        <Body showBit={showBit} />
+      </Sequence>
+      <Sequence from={INTRO + BODY_LEN - 8} durationInFrames={OUTRO + 8}>
+        <Outro lines={['قراره چی بسازیم', 'نقشِ تو این وسط چیه']} showBit={showBit} />
+      </Sequence>
+      <Audio src={staticFile('music/theme.mp3')} volume={musicVolume} />
     </AbsoluteFill>
   );
 }
