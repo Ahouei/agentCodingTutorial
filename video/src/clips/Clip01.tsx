@@ -82,9 +82,17 @@ const sticker = (bg: string, radius = 28, stroke = 5, shadow = true): CSSPropert
 });
 const center: CSSProperties = { display: 'flex', alignItems: 'center', justifyContent: 'center' };
 
+/**
+ * The pause after «خودت بسازیش!» was shortened by 0.7 s in the voice file (owner request).
+ * Scene code keeps the scenario's frame numbers; the clip skips CUT_LEN frames of the picture at
+ * CUT_AT, in the middle of that pause, where nothing moves.
+ */
+const CUT_AT = 939;
+const CUT_LEN = 21;
+
 function Sfx({ at, name, volume = 0.25 }: { at: number; name: string; volume?: number }) {
   return (
-    <Sequence from={at} durationInFrames={70} layout="none">
+    <Sequence from={at > CUT_AT ? at - CUT_LEN : at} durationInFrames={70} layout="none">
       <Audio src={staticFile(`sfx/${name}.wav`)} volume={volume} />
     </Sequence>
   );
@@ -478,7 +486,8 @@ const URL = 'cafe-sahar.ir';
 
 function Window({ f }: { f: number }) {
   if (f < 967) return null;
-  const inP = prog(f, 967, 18);
+  // Comes in a beat after the big line has started to rise, so the two never cross.
+  const inP = prog(f, 977, 16);
   const a = prog(f, 1022, 16, INOUT); // chat grows
   const b = prog(f, 1295, 18, INOUT); // becomes a browser
   const w = 800 + 60 * b;
@@ -588,7 +597,8 @@ function Pointer({ f }: { f: number }) {
 
 export function Clip01({ showBit = true }: Clip01Props) {
   useFonts();
-  const f = useCurrentFrame();
+  const raw = useCurrentFrame();
+  const f = raw < CUT_AT ? raw : raw + CUT_LEN;
   const bitY = 810 + 30 * prog(f, 1022, 16, INOUT);
   const bitMood = (f >= 1183 && f < 1295) || f >= 1398 ? 'cheer' : 'happy';
   return (
@@ -612,7 +622,7 @@ export function Clip01({ showBit = true }: Clip01Props) {
 
       {showBit && f >= 980 && (
         <div style={{ position: 'absolute', left: 130 - 75, top: bitY - 82, ...enter(f, 980, 14, 30) }}>
-          <Bit size={150} mood={bitMood} hopAt={f >= 1398 ? 1398 : f >= 1183 ? 1183 : undefined} seed={2} />
+          <Bit size={150} mood={bitMood} hopAt={f >= 1398 ? 1398 - CUT_LEN : f >= 1183 ? 1183 - CUT_LEN : undefined} seed={2} />
         </div>
       )}
 
